@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>اخلاق اسلامی - نسخه هوش مصنوعی</title>
+  <style>
+    /* استایل‌های قبلی + استایل‌های جدید */
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: "Tahoma", sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      direction: rtl;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,215,0,0.3);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .mode-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #ffd700, #ff9800);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(255,215,0,0.3);
+    }
+
+    .mode-btn.active {
+      color: #1a1a1a;
+      background: linear-gradient(135deg, #ffd700, #ff9800);
+      box-shadow: 0 4px 16px rgba(255,215,0,0.5);
+    }
+
+    .center-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .question-box {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(16px);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 12px 28px rgba(255,215,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.18);
+    }
+
+    .progress-container {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .progress-label {
+      font-size: 14px;
+      color: #ffd700;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.3);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd700, #ff9800);
+      border-radius: 10px;
+      transition: width 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+      position: relative;
+    }
+
+    .question-title {
+      font-size: 22px;
+      margin-bottom: 24px;
+      color: #ffd700;
+      text-shadow: 0 0 10px rgba(255,215,0,0.5);
+      line-height: 1.8;
+      font-weight: bold;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option {
+      background: rgba(255,255,255,0.18);
+      padding: 16px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 18px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option:hover {
+      background: rgba(255,255,255,0.28);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    .option.selected {
+      background: linear-gradient(135deg, #ffd700, #ffb700);
+      color: #1a1a1a;
+      box-shadow: 0 0 0 2px rgba(255,215,0,0.6), 0 6px 16px rgba(255,215,0,0.4);
+      border-color: #ffb300;
+    }
+
+    .confirm-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 16px rgba(46,204,113,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .confirm-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(46,204,113,0.4);
+    }
+
+    .confirm-btn:active {
+      transform: translateY(0);
+    }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .result-item {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .correct {
+      color: #2ecc71;
+      font-weight: bold;
+    }
+
+    .incorrect {
+      color: #e74c3c;
+      font-weight: bold;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-family: Tahoma;
+      font-size: 16px;
+      resize: vertical;
+      transition: all 0.3s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #ffd700;
+      background: rgba(255,255,255,0.15);
+      box-shadow: 0 0 15px rgba(255,215,0,0.3);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #ffd700;
+      font-size: 18px;
+    }
+
+    .loading::after {
+      content: '...';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 13px;
+      color: #ccc;
+      background: rgba(0,0,0,0.2);
+      margin-top: auto;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.3s ease-in-out;
+    }
+
+    .ai-evaluation {
+      background: rgba(255,215,0,0.1);
+      border-left: 4px solid #ffd700;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .question-box { max-width: 95vw; padding: 22px; }
+      .question-title { font-size: 20px; }
+      .mode-btn { padding: 10px 20px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <button class="mode-btn" id="btn-four" onclick="setMode('four')">چهار گزینه‌ای</button>
+      <button class="mode-btn" id="btn-truefalse" onclick="setMode('truefalse')">درست / غلط</button>
+      <button class="mode-btn" id="btn-descriptive" onclick="setMode('descriptive')">تشریحی (هوش مصنوعی)</button>
+    </header>
+
+    <div class="center-wrap">
+      <div class="question-box" id="qbox">
+        <div class="progress-container">
+          <div class="progress-label" id="progressLabel">سوال 1 از 20</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <h2 class="question-title" id="question">سؤال</h2>
+        <div id="input-container"></div>
+        <button class="confirm-btn" onclick="handleConfirm()">تأیید</button>
+        <div class="loading" id="loading" style="display: none;">در حال بررسی پاسخ‌ها توسط هوش مصنوعی</div>
+        <div class="result-box" id="result" style="display: none;"></div>
+      </div>
+    </div>
+
+    <footer> <h2>طراح سایت : مهدی کلیدری</h2></footer>
+  </div>
+
+  <script>
+    const API_KEY = "csk-6e38xjy9xw69v48ekjcx26pep4dy4pkyv66c8d5w3f36pjvf";
+    const API_URL = "https://api.cerebras.ai/v1/chat/completions";
+
+    const data = {
+      four: [
+        { q: "هدف نهایی اخلاق اسلامی چیست؟", opts: ["رسیدن به سعادت و کمال انسانی", "افزایش ثروت", "کسب قدرت سیاسی", "رقابت اجتماعی"], correct: 0 },
+        { q: "کدام‌یک از اصول زیر از مبانی اخلاق اسلامی محسوب می‌شود؟", opts: ["توحید", "نسبی‌گرایی اخلاقی", "فردگرایی مطلق", "سودگرایی"], correct: 0 },
+        { q: "عدالت در اخلاق اسلامی به چه معناست؟", opts: ["مساوات مطلق", "قرار دادن هر چیز در جای خود", "تقسیم برابر ثروت", "آزادی بی‌حد و مرز"], correct: 1 },
+        { q: "کدام‌یک از موارد زیر از فضایل اخلاقی در اسلام است؟", opts: ["صداقت", "حسادت", "تکبر", "دروغ"], correct: 0 },
+        { q: "مبانی اخلاق اسلامی بیشتر بر چه منابعی استوار است؟", opts: ["قرآن و سنت پیامبر (ص)", "فلسفه یونان", "عرف اجتماعی", "تجربه شخصی"], correct: 0 },
+        { q: "کدام‌یک از رذایل اخلاقی در اسلام به شدت نکوهش شده است؟", opts: ["تواضع", "تکبر", "ایثار", "صداقت"], correct: 1 },
+        { q: "اخلاق اسلامی چه رابطه‌ای با ایمان دارد؟", opts: ["هیچ ارتباطی ندارد", "مکمل ایمان است", "جایگزین ایمان است", "مانع ایمان است"], correct: 1 },
+        { q: "کدام‌یک از اهداف تربیت اخلاقی در اسلام است؟", opts: ["رشد عقلانی و معنوی انسان", "افزایش قدرت نظامی", "توسعه اقتصادی", "رقابت اجتماعی"], correct: 0 },
+        { q: "در اخلاق اسلامی، «تقوا» به چه معناست؟", opts: ["پرهیز از گناه و انجام وظایف الهی", "افزایش ثروت", "کسب قدرت سیاسی", "آزادی مطلق"], correct: 0 },
+        { q: "کدام‌یک از منابع شناخت اخلاق اسلامی است؟", opts: ["عقل و وحی", "تجربه شخصی", "عرف اجتماعی", "فلسفه غرب"], correct: 0 },
+        { q: "صداقت در اخلاق اسلامی چه جایگاهی دارد؟", opts: ["اصل اساسی روابط انسانی", "یک امر اختیاری", "بی‌اهمیت", "فقط در معاملات لازم است"], correct: 0 },
+        { q: "کدام‌یک از آثار رعایت اخلاق اسلامی در جامعه است؟", opts: ["افزایش اعتماد اجتماعی", "کاهش همکاری", "افزایش فساد", "بی‌تفاوتی اجتماعی"], correct: 0 },
+        { q: "در اخلاق اسلامی، «ایثار» به چه معناست؟", opts: ["ترجیح دادن دیگران بر خود در امور خیر", "خودخواهی", "رقابت ناسالم", "بی‌تفاوتی"], correct: 0 },
+        { q: "کدام‌یک از ویژگی‌های انسان اخلاقی در اسلام است؟", opts: ["تواضع", "تکبر", "حسادت", "دروغ"], correct: 0 },
+        { q: "اخلاق اسلامی چه رابطه‌ای با حقوق دارد؟", opts: ["مکمل حقوق است", "جایگزین حقوق است", "مانع حقوق است", "هیچ ارتباطی ندارد"], correct: 0 },
+        { q: "کدام‌یک از اصول اخلاق اجتماعی در اسلام است؟", opts: ["تعاون و همکاری", "رقابت ناسالم", "بی‌تفاوتی اجتماعی", "خودخواهی"], correct: 0 },
+        { q: "در اخلاق اسلامی، «عدالت» چه نقشی دارد؟", opts: ["اساس روابط اجتماعی", "بی‌اهمیت", "فقط در اقتصاد لازم است", "مانع آزادی است"], correct: 0 },
+        { q: "کدام‌یک از اهداف اخلاق اسلامی است؟", opts: ["تعالی روحی و معنوی انسان", "افزایش قدرت سیاسی", "توسعه اقتصادی", "رقابت اجتماعی"], correct: 0 },
+        { q: "در اخلاق اسلامی، «حیا» به چه معناست؟", opts: ["پرهیز از کارهای زشت و ناپسند", "بی‌تفاوتی", "خودخواهی", "رقابت ناسالم"], correct: 0 },
+        { q: "کدام‌یک از آثار بی‌اخلاقی در جامعه است؟", opts: ["افزایش فساد و بی‌اعتمادی", "افزایش همکاری", "افزایش اعتماد اجتماعی", "کاهش فساد"], correct: 0 }
+      ],
+      truefalse: [
+        { q: "اخلاق اسلامی تنها به رفتار فردی انسان توجه دارد.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "صداقت یکی از اصول اساسی اخلاق اسلامی است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "عدالت در اخلاق اسلامی به معنای مساوات مطلق است.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "اخلاق اسلامی بر پایه عقل و وحی بنا شده است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "هدف اخلاق اسلامی تنها کنترل رفتار بیرونی انسان است.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "تواضع از فضایل اخلاقی در اسلام است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "تکبر از فضایل اخلاقی در اسلام است.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "ایثار به معنای ترجیح دادن دیگران بر خود در امور خیر است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "اخلاق اسلامی هیچ ارتباطی با ایمان ندارد.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "تقوا به معنای پرهیز از گناه و انجام وظایف الهی است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "اخلاق اسلامی تنها به روابط اجتماعی توجه دارد.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "رعایت اخلاق اسلامی موجب افزایش اعتماد اجتماعی می‌شود.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "حسادت از فضایل اخلاقی در اسلام است.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "عدالت اساس روابط اجتماعی در اسلام است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "اخلاق اسلامی مکمل حقوق است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "بی‌تفاوتی اجتماعی از اصول اخلاق اسلامی است.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "تعاون و همکاری از اصول اخلاق اجتماعی در اسلام است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "حیا به معنای پرهیز از کارهای زشت و ناپسند است.", opts: ["درست", "غلط"], correct: 0 },
+        { q: "اخلاق اسلامی هیچ ارتباطی با قرآن و سنت ندارد.", opts: ["درست", "غلط"], correct: 1 },
+        { q: "هدف اخلاق اسلامی تعالی روحی و معنوی انسان است.", opts: ["درست", "غلط"], correct: 0 }
+      ],
+      descriptive: [
+        { q: "هدف نهایی اخلاق اسلامی چیست و چگونه به کمال انسانی می‌انجامد؟", answer: "هدف نهایی اخلاق اسلامی، رسیدن به سعادت و کمال واقعی انسان است. این کمال از طریق تزکیه نفس، تقویت ایمان، انجام فرایض الهی، رعایت حقوق دیگران و پرهیز از گناهان حاصل می‌شود. اخلاق اسلامی انسان را به سوی رشد عقلانی و معنوی سوق می‌دهد و او را برای زندگی اختیاری آماده می‌کند.", keywords: ["سعادت", "کمال انسانی", "تزکیه نفس", "ایمان", "رشد معنوی"] },
+        { q: "مفهوم تقوا در اخلاق اسلامی را توضیح دهید.", answer: "تقوا به معنای پرهیز از گناهان و انجام وظایف الهی است. تقوا یعنی انسان همواره مراقب اعمال و رفتار خود باشد، از انجام کارهایی که موجب خشم خداست پرهیز کند و به انجام فرایض و نوافل بپردازد. تقوا باعث می‌شود انسان در مسیر هدایت قرار گیرد و از انحرافات اخلاقی و عملی دور بماند.", keywords: ["پرهیز از گناه", "وظایف الهی", "مراقبت", "هدایت", "انحرافات"] },
+        { q: "فضیلت صداقت در اخلاق اسلامی چیست و چه تأثیری در جامعه دارد؟", answer: "صداقت یکی از اصول اساسی اخلاق اسلامی و پایه روابط سالم انسانی است. صداقت یعنی گفتن حقیقت در گفتار و عمل، وفای به عهد و امانت‌داری. در جامعه اسلامی، صداقت موجب افزایش اعتماد، امنیت اجتماعی، همبستگی و کاهش فساد می‌شود و اساس تعاملات اقتصادی، سیاسی و اجتماعی را تشکیل می‌دهد.", keywords: ["حقیقت", "وفای به عهد", "اعتماد اجتماعی", "امانت‌داری", "همبستگی"] },
+        { q: "تفاوت عدالت در اخلاق اسلامی با مساوات مطلق چیست؟", answer: "عدالت در اخلاق اسلامی به معنای قرار دادن هر چیز در جای خود و رعایت حقوق متناسب با شرایط است، نه مساوات مطلق. عدالت یعنی افراد بر اسای نیازها، توانایی‌ها و مسئولیت‌هایشان حق دریافت کنند. این تفاوت با مساوات مطلق که همه را به یک شکل می‌پوشاند، در نظام اسلامی، اختلافات طبیعی و شرایط مختلف افراد در نظر گرفته می‌شود.", keywords: ["جای خود", "حقوق متناسب", "نیازها", "شرایط", "مساوات مطلق"] },
+        { q: "نقش ایثار در اخلاق اسلامی را توضیح دهید.", answer: "ایثار به معنای ترجیح دادن دیگران بر خود در امور خیر و مصالح جمعی بر منافع شخصی است. در اخلاق اسلامی، ایثار از جایگاه والایی برخوردار است و نشانه کمال روحی و ایمان قوی است. ایثار موجب تقویت پیوندهای اجتماعی، کمک به نیازمندان و ایجاد جامعه‌ای همدل و همبسته می‌شود.", keywords: ["ترجیح دیگران", "منافع جمعی", "همدلی", "همبستگی", "کمال روحی"] },
+        { q: "چرا تکبر از رذایل اخلاقی است و چه آسیب‌هایی به جامعه می‌زند؟", answer: "تکبر یعنی برتری جویی نابجا و خود را برتر از دیگران دانستن. این صفت در اسلام شدیداً نکوهش شده چون باعث قطع پیوند اجتماعی، اختلاف طبقاتی، بی‌عدالتی، کینه و دشمنی می‌شود. تکبر مانع پذیرش حق و حقیقت شده و فرد را از رشد و کمال باز می‌دارد.", keywords: ["برتری جویی", "خودبرتربینی", "اختلاف", "بی‌عدالتی", "کینه"] },
+        { q: "ارتباط اخلاق اسلامی با ایمان را توضیح دهید.", answer: "اخلاق اسلامی و ایمان رابطه‌ای تنگاتنگ دارند. ایمان مبنای اخلاق است و اخلاق، عملیات ایمان محسوب می‌شود. ایمان بدون اخلاق ناقص است چون اعتقاد باید در عمل و رفتار صالح تجلی یابد. اخلاق اسلامی مکمل ایمان است و انسان را به سوی کمال هدایت می‌کند.", keywords: ["اعتقاد", "عمل صالح", "تجلی", "کمال", "هدایت"] },
+        { q: "چگونه اخلاق اسلامی به توسعه اعتماد اجتماعی کمک می‌کند؟", answer: "اخلاق اسلامی با تأکید بر صداقت، امانت‌داری، وفای به عهد، عدالت و رعایت حقوق دیگران، پایه‌ای محکم برای اعتماد اجتماعی فراهم می‌کند. وقتی افراد جامعه به اخلاقیات پایبند باشند، رفتارشان قابل پیش‌بینی و مطمئن می‌شود و این اعتماد را تقویت می‌کند.", keywords: ["امانت‌داری", "وفای به عهد", "قابل پیش‌بینی", "مطمئن", "حقوق دیگران"] },
+        { q: "مفهوم تزکیه نفس در اخلاق اسلامی چیست؟", answer: "تزکیه نفس به معنای پاکسازی روح و قلب از صفات رذیله و آراستن آن به فضایل اخلاقی است. این فرایند شامل مبارزه با نفس اماره، خودسازی، کنترل خواهش‌های نفسانی و تقویت اراده برای انجام اعمال صالح می‌شود. تزکیه راه رسیدن به قرب الهی و سعادت اخروی است.", keywords: ["پاکسازی", "صفات رذیله", "فضایل", "خودسازی", "قرب الهی"] },
+        { q: "چرا اخلاق اسلامی مکمل حقوق است؟", answer: "اخلاق اسلامی مکمل حقوق است چون قوانین حقوقی تنها رفتار بیرونی را کنترل می‌کنند در حالیکه اخلاق، انگیزه‌ها و نیت‌ها را نیز در بر می‌گیرد. اخلاق فراتر از وظیفه قانونی، انسان را به خیرخواهی، ایثار و مسئولیت‌پذیری اجتماعی فرا می‌خواند. بدون اخلاق، اجرای کامل حقوق ممکن نیست.", keywords: ["نیت", "انگیزه", "خیرخواهی", "مسئولیت‌پذیری", "اجرا"] }
+      ]
+    };
+
+    let mode = "four";
+    let currentIndex = 0;
+    let selectedIndex = null;
+    let userAnswers = [];
+    let userTextAnswer = "";
+
+    function setMode(m) {
+      mode = m;
+      currentIndex = 0;
+      selectedIndex = null;
+      userAnswers = [];
+      userTextAnswer = "";
+      document.getElementById("result").style.display = "none";
+      document.getElementById("loading").style.display = "none";
+      document.querySelector(".confirm-btn").style.display = "inline-block";
+      
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(`btn-${m}`).classList.add('active');
+      
+      renderQuestion();
+      updateProgressBar();
+    }
+
+    function renderQuestion() {
+      const list = data[mode];
+      const item = list[currentIndex];
+      document.getElementById("question").innerText = `سوال ${currentIndex + 1}: ${item.q}`;
+      const container = document.getElementById("input-container");
+      container.innerHTML = "";
+
+      if (mode === "descriptive") {
+        const textarea = document.createElement("textarea");
+        textarea.id = "descriptive-input";
+        textarea.placeholder = "پاسخ خود را اینجا بنویسید...";
+        textarea.value = userTextAnswer;
+        textarea.oninput = (e) => {
+          userTextAnswer = e.target.value;
+        };
+        container.appendChild(textarea);
+      } else {
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+        optionsDiv.id = "options";
+
+        item.opts.forEach((text, idx) => {
+          const el = document.createElement("div");
+          el.className = "option";
+          el.innerText = text;
+          el.onclick = () => selectOption(idx, el);
+          optionsDiv.appendChild(el);
+        });
+        container.appendChild(optionsDiv);
+      }
+    }
+
+    function selectOption(idx, el) {
+      selectedIndex = idx;
+      document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function updateProgressBar() {
+      const total = data[mode].length;
+      const progress = (currentIndex / total) * 100;
+      
+      document.getElementById("progressFill").style.width = progress + "%";
+      document.getElementById("progressLabel").innerText = `سوال ${currentIndex + 1} از ${total}`;
+    }
+
+    async function evaluateWithAI() {
+      document.getElementById("loading").style.display = "block";
+      document.querySelector(".confirm-btn").style.display = "none";
+      
+      const evaluatedAnswers = [];
+      
+      for (let i = 0; i < userAnswers.length; i++) {
+        const item = userAnswers[i];
+        const prompt = `شما یک ارزیاب هوش مصنوعی هستید. سوال و پاسخ کاربر را با پاسخ استاندارد مقایسه کن و بگو آیا مفهوم کلی را رسانده یا نه.
+        
+        سوال: ${item.question}
+        پاسخ استاندارد: ${item.correctAnswer}
+        پاسخ کاربر: ${item.userAnswer}
+        
+        اگر پاسخ کاربر نزدیک به پاسخ استاندارد است یا مفهوم را رسانده، فقط بنویس "true" و توضیح کوتاه بده.
+        اگر کاملاً غلط است، فقط بنویس "false" و توضیح کوتاه بده.
+        
+        مثال:
+        true - پاسخ کاربر مفهوم کلی را درست رسانده است.
+        false - پاسخ کاربر ارتباطی با سوال ندارد.`;
+        
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${API_KEY}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: "llama3.1-8b",
+              messages: [{ role: "user", content: prompt }],
+              temperature: 0.3,
+              max_tokens: 100
+            })
+          });
+          
+          const result = await response.json();
+          const evaluation = result.choices[0].message.content;
+          const isCorrect = evaluation.toLowerCase().startsWith("true");
+          
+          evaluatedAnswers.push({
+            ...item,
+            isCorrect,
+            evaluation
+          });
+        } catch (error) {
+          console.error("خطا در ارزیابی:", error);
+          evaluatedAnswers.push({
+            ...item,
+            isCorrect: false,
+            evaluation: "خطا در ارزیابی - پاسخ به صورت دستی بررسی شود"
+          });
+        }
+      }
+      
+      document.getElementById("loading").style.display = "none";
+      return evaluatedAnswers;
+    }
+
+    async function handleConfirm() {
+      const qbox = document.getElementById("qbox");
+      
+      if (mode === "descriptive") {
+        if (userTextAnswer.trim().length < 10) {
+          qbox.classList.add("shake");
+          setTimeout(() => qbox.classList.remove("shake"), 360);
+          alert("لطفاً پاسخ کامل‌تری بنویسید (حداقل 10 کاراکتر)");
+          return;
+        }
+        
+        userAnswers.push({
+          question: data[mode][currentIndex].q,
+          userAnswer: userTextAnswer,
+          correctAnswer: data[mode][currentIndex].answer,
+          keywords: data[mode][currentIndex].keywords
+        });
+        
+        userTextAnswer = "";
+      } else {
+        if (selectedIndex === null) {
+          qbox.classList.add("shake");
+          setTimeout(() => qbox.classList.remove("shake"), 360);
+          return;
+        }
+        
+        userAnswers.push({
+          question: data[mode][currentIndex].q,
+          userAnswer: selectedIndex,
+          correctAnswer: data[mode][currentIndex].correct,
+          options: data[mode][currentIndex].opts
+        });
+      }
+
+      currentIndex++;
+      selectedIndex = null;
+
+      if (currentIndex < data[mode].length) {
+        renderQuestion();
+        updateProgressBar();
+      } else {
+        if (mode === "descriptive") {
+          await showDescriptiveResults();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    async function showDescriptiveResults() {
+      document.getElementById("input-container").innerHTML = "";
+      document.querySelector(".confirm-btn").style.display = "none";
+      document.getElementById("question").innerText = "در حال ارزیابی پاسخ‌ها توسط هوش مصنوعی...";
+      
+      const evaluatedAnswers = await evaluateWithAI();
+      
+      document.getElementById("question").innerText = "نتیجه آزمون تشریحی (بر اساس تحلیل هوش مصنوعی)";
+      document.getElementById("progressFill").style.width = "100%";
+      document.getElementById("progressLabel").innerText = `پایان آزمون (${data[mode].length} سوال)`;
+
+      let correctCount = 0;
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+      resultDiv.style.display = "block";
+
+      evaluatedAnswers.forEach((item, index) => {
+        if (item.isCorrect) correctCount++;
+
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.innerHTML = `<strong>سوال ${index + 1}:</strong> ${item.question}<br>`;
+        
+        const userDiv = document.createElement("span");
+        userDiv.innerHTML = `<strong>پاسخ شما:</strong> ${item.userAnswer}<br>`;
+        userDiv.className = item.isCorrect ? "correct" : "incorrect";
+        div.appendChild(userDiv);
+        
+        const correctDiv = document.createElement("span");
+        correctDiv.innerHTML = `<strong>پاسخ استاندارد:</strong> ${item.correctAnswer}<br>`;
+        correctDiv.className = "correct";
+        div.appendChild(correctDiv);
+        
+        const evalDiv = document.createElement("div");
+        evalDiv.className = "ai-evaluation";
+        evalDiv.innerHTML = `<strong>تحلیل AI:</strong> ${item.evaluation}`;
+        div.appendChild(evalDiv);
+        
+        resultDiv.appendChild(div);
+      });
+
+      const score = (correctCount / data[mode].length) * 100;
+      resultDiv.innerHTML = `<h3>امتیاز شما: ${score.toFixed(0)}٪ (${correctCount} از ${data[mode].length} پاسخ قابل قبول)</h3>` + resultDiv.innerHTML;
+    }
+
+    function showResults() {
+      document.getElementById("input-container").innerHTML = "";
+      document.querySelector(".confirm-btn").style.display = "none";
+      document.getElementById("question").innerText = "نتیجه آزمون";
+      
+      document.getElementById("progressFill").style.width = "100%";
+      document.getElementById("progressLabel").innerText = `پایان آزمون (${data[mode].length} سوال)`;
+
+      let correctCount = 0;
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+      resultDiv.style.display = "block";
+
+      userAnswers.forEach((item, index) => {
+        const isCorrect = item.userAnswer === item.correctAnswer;
+        if (isCorrect) correctCount++;
+
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.innerHTML = `<strong>سوال ${index + 1}:</strong> ${item.question}<br>`;
+
+        item.options.forEach((opt, i) => {
+          const span = document.createElement("span");
+          span.innerText = `${i + 1}. ${opt}`;
+          if (i === item.correctAnswer) {
+            span.className = "correct";
+          } else if (i === item.userAnswer && !isCorrect) {
+            span.className = "incorrect";
+          }
+          div.appendChild(span);
+          div.appendChild(document.createElement("br"));
+        });
+
+        resultDiv.appendChild(div);
+      });
+
+      const score = (correctCount / data[mode].length) * 100;
+      resultDiv.innerHTML = `<h3>امتیاز شما: ${score.toFixed(0)}٪ (${correctCount} از ${data[mode].length} پاسخ درست)</h3>` + resultDiv.innerHTML;
+    }
+
+    // بارگذاری اولیه
+    document.getElementById('btn-four').classList.add('active');
+    renderQuestion();
+    updateProgressBar();
+  </script>
+</body>
+</html>
